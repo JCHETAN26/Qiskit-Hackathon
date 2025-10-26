@@ -1,4 +1,4 @@
-# 🔐 BB84 Quantum Key Distribution
+# BB84 Quantum Key Distribution
 
 A comprehensive implementation of the BB84 Quantum Key Distribution protocol with interactive web interface and Jupyter notebook demonstrations.
 
@@ -7,7 +7,7 @@ A comprehensive implementation of the BB84 Quantum Key Distribution protocol wit
 [![Flask](https://img.shields.io/badge/Flask-Web%20Interface-green.svg)](https://flask.palletsprojects.com)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## 🌟 Overview
+## Overview
 
 This project implements the **BB84 Quantum Key Distribution protocol**, demonstrating how quantum mechanics enables provably secure communication. The implementation includes:
 
@@ -17,31 +17,9 @@ This project implements the **BB84 Quantum Key Distribution protocol**, demonstr
 - **Scientific verification** against theoretical predictions
 - **Comprehensive security analysis** with eavesdropping detection
 
-## 🏆 Hackathon Deliverables ✅
+## Quick Start
 
-### ✅ **Working BB84 QKD Program** 
-- Complete end-to-end BB84 implementation with 4+ bits exchanged
-- Quantum state preparation, transmission, measurement, and sifting
-- Uses Qiskit simulators and supports real IBM Quantum hardware
-
-### ✅ **QBER Analysis Graphs**
-- Interactive visualizations showing how noise affects Quantum Bit Error Rate (QBER)
-- Comparison between clean channels vs. eavesdropping scenarios
-- Security threshold analysis at 11% QBER
-
-### ✅ **Security Explanation**
-- Clear demonstration of how quantum mechanics provides security
-- No-cloning theorem and measurement disturbance effects
-- Eavesdropping detection through error rate analysis
-
-### ✅ **Clean & Creative Presentation**
-- Professional code structure with comprehensive documentation
-- Interactive demo script with step-by-step explanations
-- Multiple visualization modes (text-based and graphical)
-
-## 🚀 Quick Start
-
-### 🌐 Interactive Web Demo (NEW!)
+### Interactive Web Demo (NEW!)
 ```bash
 # Install web dependencies
 pip install flask flask-cors
@@ -53,7 +31,7 @@ python launch_demo.py
 # Perfect for judges to try all features!
 ```
 
-### 📱 Features of Web Interface:
+### Features of Web Interface:
 - **Real-time parameter adjustment** (qubits, noise, eavesdropping)
 - **Interactive protocol visualization** (step-by-step)
 - **Live QBER monitoring** and security analysis
@@ -88,7 +66,7 @@ qber = bb84.calculate_qber()
 print(f"QBER: {qber:.2%}")
 ```
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 Quantum_Key_Distribution/
@@ -108,7 +86,7 @@ Quantum_Key_Distribution/
 └── README.md                   # This file
 ```
 
-## 🔬 How BB84 Works
+## How BB84 Works
 
 ### Protocol Steps:
 1. **Preparation (Alice)**: Creates random bits in random bases (Z or X)
@@ -128,7 +106,7 @@ Quantum_Key_Distribution/
 - **Error detection**: Increased QBER reveals security compromise
 - **Information-theoretic**: Security based on physics, not computation
 
-## 📊 Sample Results
+## Sample Results
 
 ```
 🔐 BB84 QUANTUM KEY DISTRIBUTION - DEMO RESULTS
@@ -144,7 +122,7 @@ QBER: 0.0% (No errors detected)
 Security: SECURE ✅
 ```
 
-## 🎯 Advanced Features
+## Advanced Features
 
 ### Noise Modeling
 - Realistic channel noise simulation
@@ -162,7 +140,7 @@ Security: SECURE ✅
 - Performance under various conditions
 - Statistical significance testing
 
-## 📈 Visualization Examples
+## Visualization Examples
 
 The full analysis generates:
 - **QBER vs Noise Level**: Shows protocol sensitivity
@@ -170,7 +148,7 @@ The full analysis generates:
 - **Protocol Demonstration**: Step-by-step visual walkthrough
 - **Key Length Analysis**: Performance optimization insights
 
-## 🛠️ Technical Implementation
+## Technical Implementation
 
 ### Quantum Circuit Construction
 - Proper qubit state preparation for each basis
@@ -187,7 +165,7 @@ The full analysis generates:
 - Information-theoretic security analysis
 - Privacy amplification considerations
 
-## 🧪 Running Experiments
+## Running Experiments
 
 ### Hackathon Judges Demo
 ```bash
@@ -220,7 +198,7 @@ results = run_bb84_experiment(
 )
 ```
 
-## 🎓 Educational Value
+## Educational Value
 
 This implementation serves as:
 - **Learning tool** for quantum cryptography concepts
@@ -228,7 +206,7 @@ This implementation serves as:
 - **Demonstration** of quantum advantage in cryptography
 - **Foundation** for post-quantum security discussions
 
-## 🔮 Future Extensions
+## Future Extensions
 
 - **Other QKD protocols**: E91, SARG04, decoy states
 - **Hardware integration**: Real IBM Quantum device support
@@ -236,14 +214,14 @@ This implementation serves as:
 - **Error correction**: Classical post-processing implementation
 - **Network QKD**: Multi-party and relay scenarios
 
-## 📚 References
+## References
 
 - Bennett & Brassard, "Quantum cryptography: Public key distribution and coin tossing" (1984)
 - Ekert, "Quantum cryptography based on Bell's theorem" (1991)
 - Scarani et al., "The security of practical quantum key distribution" (Rev. Mod. Phys. 2009)
 - IBM Qiskit Textbook: Quantum Cryptography chapter
 
-## 👥 Team Information
+## Team Information
 
 **Project**: BB84 QKD Hackathon Implementation  
 **Framework**: IBM Qiskit  
@@ -251,5 +229,3 @@ This implementation serves as:
 **Completed**: October 25, 2025  
 
 ---
-
-*"Quantum mechanics provides the ultimate level of security that is guaranteed by the fundamental laws of physics." - Charles Bennett*
