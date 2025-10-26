@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BB84 Quantum Key Distribution - Interactive Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        :root {
+            --quantum-blue: #2563eb;
+            --quantum-purple: #7c3aed;
+            --quantum-cyan: #06b6d4;
+            --secure-green: #10b981;
+            --warning-orange: #f59e0b;
+            --danger-red: #ef4444;
+            --dark-bg: #0f172a;
+            --card-bg: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #475569 75%, #64748b 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 400;
+            line-height: 1.6;
+            color: var(--text-primary);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            margin: 2rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow-xl);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+        
+        .control-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        
+        .control-panel:hover {
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+            transform: translateY(-2px);
+        }
+        
+        .results-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--border-color);
+            min-height: 500px;
+            transition: all 0.3s ease;
+        }
+        
+        .results-panel:hover {
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        }
+        
+        .quantum-btn {
+            background: linear-gradient(135deg, var(--quantum-blue), var(--quantum-purple), var(--quantum-cyan));
+            background-size: 200% 200%;
+            border: none;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 0.025em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .quantum-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .quantum-btn:hover::before {
+            left: 100%;
+        }
+        
+        .quantum-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-xl);
+            background-position: 100% 0;
+            color: white;
+        }
+        
+        .quantum-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .security-badge {
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            letter-spacing: 0.025em;
+            text-transform: uppercase;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .security-secure { 
+            background: linear-gradient(135deg, var(--secure-green), #059669); 
+            color: white; 
+        }
+        .security-marginal { 
+            background: linear-gradient(135deg, var(--warning-orange), #d97706); 
+            color: white; 
+        }
+        .security-compromised { 
+            background: linear-gradient(135deg, var(--danger-red), #dc2626); 
+            color: white; 
+        }
+        .security-no-key { 
+            background: linear-gradient(135deg, #6b7280, #4b5563); 
+            color: white; 
+        }
+        
+        .protocol-step {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.95));
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--quantum-blue);
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+        }
+        
+        .protocol-step:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow-lg);
+            border-left-width: 6px;
+        }
+        
+        .qubit-visualization {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            margin: 3px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+            box-shadow: var(--shadow-md);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .qubit-visualization:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .qubit-0 { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .qubit-1 { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .qubit-plus { background: linear-gradient(135deg, #10b981, #059669); }
+        .qubit-minus { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        
+        .basis-z { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+        .basis-x { background: linear-gradient(135deg, #ec4899, #db2777); }
+        
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .loading-spinner .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 4px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin: 1.5rem 0;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1rem;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .preset-btn {
+            margin: 0.375rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            border: 2px solid var(--quantum-blue);
+            background: white;
+            color: var(--quantum-blue);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            font-size: 0.875rem;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .preset-btn:hover {
+            background: var(--quantum-blue);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .preset-btn.active {
+            background: linear-gradient(135deg, var(--quantum-blue), var(--quantum-purple));
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .step-indicator {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--quantum-blue), var(--quantum-purple));
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-right: 12px;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .key-visualization {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border: 1px solid var(--border-color);
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin: 0.75rem 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .error-highlight {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border: 2px solid var(--danger-red);
+            border-radius: 6px;
+            padding: 3px 6px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .form-range {
+            background: transparent;
+        }
+        
+        .form-range::-webkit-slider-track {
+            background: linear-gradient(135deg, var(--quantum-blue), var(--quantum-purple));
+            border-radius: 6px;
+            height: 8px;
+        }
+        
+        .form-range::-webkit-slider-thumb {
+            background: white;
+            border: 3px solid var(--quantum-blue);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            border-radius: 12px 12px 0 0;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(135deg, var(--quantum-blue), var(--quantum-purple));
+            color: white;
+        }
+        
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+        }
+        
+        .progress-bar {
+            border-radius: 4px;
+        }
+        
+        .badge {
+            font-weight: 500;
+            padding: 0.5rem 0.75rem;
+        }
+        
+        .table {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .table th {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            font-weight: 600;
+            border: none;
+        }
+        
+        .alert {
+            border: none;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        /* Toast Notifications */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--secure-green), #059669);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-xl);
+            font-weight: 500;
+            z-index: 9999;
+            transform: translateX(400px);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .toast-notification.show {
+            transform: translateX(0);
+        }
+        
+        .toast-notification.success {
+            background: linear-gradient(135deg, var(--secure-green), #059669);
+        }
+        
+        .toast-notification.error {
+            background: linear-gradient(135deg, var(--danger-red), #dc2626);
+        }
+        
+        /* Enhanced hover effects */
+        .parameter-group:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        /* Smooth transitions for all interactive elements */
+        * {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--quantum-blue), var(--quantum-purple));
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--quantum-purple), var(--quantum-cyan));
+        }
+        
+        /* Verification and Education Styles */
+        .verification-content, .education-content {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .verification-metric {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            transition: all 0.3s ease;
+        }
+        
+        .verification-metric:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+        
+        .verification-comparison {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+        }
+        
+        .accuracy-score {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .accuracy-excellent { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .accuracy-good { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .accuracy-fair { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .accuracy-poor { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+        
+        .quantum-explanation {
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.05), rgba(79, 70, 229, 0.05));
+            border-left: 4px solid var(--quantum-purple);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .math-formula {
+            background: rgba(15, 23, 42, 0.05);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="hero-section text-center text-white position-relative">
+                    <div class="position-relative z-index-1">
+                        <h1 class="display-3 mb-4 fw-bold">
+                            <i class="fas fa-atom me-3" style="color: #06b6d4;"></i>
+                            BB84 Quantum Key Distribution
+                        </h1>
+                        <p class="lead fs-4 mb-4 opacity-90">
+                            Interactive Quantum Cryptography Demonstration
+                        </p>
+
+                        
+                        <div class="row g-4 mt-4">
+                            <div class="col-lg-3 col-md-6">
+                                <div class="feature-card p-4 h-100">
+                                    <div class="feature-icon mb-3">
+                                        <i class="fas fa-check-circle fa-3x"></i>
+                                    </div>
+                                    <h5 class="fw-bold mb-2">Working Protocol</h5>
+                                    <p class="small opacity-90 mb-0">Complete BB84 implementation with 4+ qubits</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6">
+                                <div class="feature-card p-4 h-100">
+                                    <div class="feature-icon mb-3">
+                                        <i class="fas fa-chart-area fa-3x"></i>
+                                    </div>
+                                    <h5 class="fw-bold mb-2">QBER Analysis</h5>
+                                    <p class="small opacity-90 mb-0">Real-time visualization of noise & eavesdropping</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6">
+                                <div class="feature-card p-4 h-100">
+                                    <div class="feature-icon mb-3">
+                                        <i class="fas fa-shield-halved fa-3x"></i>
+                                    </div>
+                                    <h5 class="fw-bold mb-2">Security Proof</h5>
+                                    <p class="small opacity-90 mb-0">Quantum mechanics ensures unbreakable encryption</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6">
+                                <div class="feature-card p-4 h-100">
+                                    <div class="feature-icon mb-3">
+                                        <i class="fas fa-rocket fa-3x"></i>
+                                    </div>
+                                    <h5 class="fw-bold mb-2">Interactive Demo</h5>
+                                    <p class="small opacity-90 mb-0">Try different parameters and see results instantly</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <style>
+                .feature-card {
+                    background: rgba(255, 255, 255, 0.1);
+                    backdrop-filter: blur(10px);
+                    border-radius: 16px;
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    transition: all 0.3s ease;
+                }
+                
+                .feature-card:hover {
+                    background: rgba(255, 255, 255, 0.15);
+                    transform: translateY(-5px);
+                    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+                }
+                
+                .feature-icon {
+                    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(124, 58, 237, 0.2));
+                    border-radius: 50%;
+                    width: 80px;
+                    height: 80px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin: 0 auto;
+                }
+                
+                .feature-icon i {
+                    background: linear-gradient(135deg, #06b6d4, #3b82f6, #8b5cf6);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    background-clip: text;
+                }
+                </style>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Interface -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Control Panel -->
+            <div class="col-lg-4">
+                <div class="control-panel">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="control-panel-icon me-3">
+                            <i class="fas fa-sliders-h"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-1 fw-bold">Experiment Controls</h4>
+                            <p class="text-muted small mb-0">Adjust parameters and run simulations</p>
+                        </div>
+                    </div>
+                    
+                    <style>
+                    .control-panel-icon {
+                        width: 48px;
+                        height: 48px;
+                        background: linear-gradient(135deg, var(--quantum-blue), var(--quantum-purple));
+                        border-radius: 12px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: white;
+                        font-size: 1.2rem;
+                    }
+                    </style>
+                    
+                    <!-- Preset Scenarios -->
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-magic text-primary me-2"></i>
+                            <h6 class="mb-0 fw-semibold">Quick Presets</h6>
+                        </div>
+                        <div id="preset-buttons" class="d-flex flex-wrap">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- Manual Controls -->
+                    <div class="parameter-section mb-4">
+                        <div class="parameter-group mb-4">
+                            <label for="numBits" class="form-label d-flex align-items-center">
+                                <div class="parameter-icon me-2">
+                                    <i class="fas fa-dice"></i>
+                                </div>
+                                <div>
+                                    <span class="fw-semibold">Number of Qubits</span>
+                                    <small class="text-muted d-block">More qubits = longer potential key</small>
+                                </div>
+                            </label>
+                            <input type="range" class="form-range mb-2" id="numBits" min="4" max="100" value="20">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">4</small>
+                                <span id="numBitsValue" class="badge bg-primary fs-6">20</span>
+                                <small class="text-muted">100</small>
+                            </div>
+                        </div>
+                        
+                        <div class="parameter-group mb-4">
+                            <label for="noiseLevel" class="form-label d-flex align-items-center">
+                                <div class="parameter-icon me-2">
+                                    <i class="fas fa-broadcast-tower"></i>
+                                </div>
+                                <div>
+                                    <span class="fw-semibold">Channel Noise Level</span>
+                                    <small class="text-muted d-block">Probability of random bit flip errors</small>
+                                </div>
+                            </label>
+                            <input type="range" class="form-range mb-2" id="noiseLevel" min="0" max="0.3" step="0.01" value="0.05">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">0%</small>
+                                <span id="noiseLevelValue" class="badge bg-warning fs-6">5%</span>
+                                <small class="text-muted">30%</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <style>
+                    .parameter-section {
+                        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+                        border-radius: 16px;
+                        padding: 1.5rem;
+                        border: 1px solid #e2e8f0;
+                    }
+                    
+                    .parameter-group {
+                        background: white;
+                        border-radius: 12px;
+                        padding: 1.25rem;
+                        box-shadow: var(--shadow-sm);
+                        border: 1px solid #e2e8f0;
+                    }
+                    
+                    .parameter-icon {
+                        width: 32px;
+                        height: 32px;
+                        background: linear-gradient(135deg, var(--quantum-blue), var(--quantum-purple));
+                        border-radius: 8px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: white;
+                        font-size: 0.9rem;
+                    }
+                    </style>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="eavesdropping">
+                            <label class="form-check-label" for="eavesdropping">
+                                <i class="fas fa-user-secret"></i> Enable Eavesdropping (Eve)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4" id="eveControls" style="display: none;">
+                        <label for="eveIntercept" class="form-label">
+                            <i class="fas fa-eye"></i> Eve's Intercept Probability
+                        </label>
+                        <input type="range" class="form-range" id="eveIntercept" min="0" max="1" step="0.1" value="0.5">
+                        <div class="d-flex justify-content-between">
+                            <small>0%</small>
+                            <span id="eveInterceptValue" class="fw-bold">50%</span>
+                            <small>100%</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2">
+                        <button class="btn quantum-btn" id="runSimulation">
+                            <i class="fas fa-play"></i> Run BB84 Simulation
+                        </button>
+                        <button class="btn btn-outline-primary" id="compareScenarios">
+                            <i class="fas fa-balance-scale"></i> Compare Scenarios
+                        </button>
+                        <button class="btn btn-outline-secondary" id="noiseAnalysis">
+                            <i class="fas fa-chart-area"></i> Noise Analysis
+                        </button>
+                        <button class="btn btn-outline-success" onclick="runVerification()">
+                            <i class="fas fa-check-circle"></i> Verify Results
+                        </button>
+                    </div>
+                    
+                    <!-- Security Information -->
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6><i class="fas fa-info-circle"></i> How BB84 Ensures Security:</h6>
+                        <ul class="small mb-0">
+                            <li><strong>No-cloning:</strong> Unknown quantum states cannot be copied</li>
+                            <li><strong>Measurement:</strong> Eavesdropping disturbs quantum states</li>
+                            <li><strong>Detection:</strong> QBER reveals security breaches</li>
+                            <li><strong>Physics-based:</strong> Security from quantum mechanics</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Results Panel -->
+            <div class="col-lg-8">
+                <div class="results-panel">
+                    <div class="results-header mb-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="d-flex align-items-center">
+                                <div class="results-panel-icon me-3">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <div>
+                                    <h4 class="mb-1 fw-bold">Simulation Results</h4>
+                                    <p class="text-muted small mb-0">Real-time quantum cryptography analysis</p>
+                                </div>
+                            </div>
+                            <div id="securityStatus"></div>
+                        </div>
+                    </div>
+                    
+                    <style>
+                    .results-panel-icon {
+                        width: 48px;
+                        height: 48px;
+                        background: linear-gradient(135deg, var(--secure-green), var(--quantum-cyan));
+                        border-radius: 12px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: white;
+                        font-size: 1.2rem;
+                    }
+                    
+                    .results-header {
+                        border-bottom: 2px solid #e2e8f0;
+                        padding-bottom: 1rem;
+                    }
+                    </style>
+                    
+                    <!-- Loading Indicator -->
+                    <div class="loading-spinner" id="loadingSpinner">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Running simulation...</span>
+                        </div>
+                        <p class="mt-2">Running quantum simulation...</p>
+                    </div>
+                    
+                    <!-- Results Tabs -->
+                    <ul class="nav nav-tabs" id="resultsTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button">
+                                <i class="fas fa-eye"></i> Overview
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="protocol-tab" data-bs-toggle="tab" data-bs-target="#protocol" type="button">
+                                <i class="fas fa-list-ol"></i> Protocol Steps
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="analysis-tab" data-bs-toggle="tab" data-bs-target="#analysis" type="button">
+                                <i class="fas fa-chart-line"></i> Analysis
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="verification-tab" data-bs-toggle="tab" data-bs-target="#verification" type="button">
+                                <i class="fas fa-check-circle"></i> Verification
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="education-tab" data-bs-toggle="tab" data-bs-target="#education" type="button">
+                                <i class="fas fa-graduation-cap"></i> Education
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content mt-3" id="resultsTabContent">
+                        <!-- Overview Tab -->
+                        <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <i class="fas fa-key"></i> Key Generation Results
+                                            </h6>
+                                            <div id="keyResults">
+                                                <p class="text-muted">Run a simulation to see results...</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <i class="fas fa-shield-alt"></i> Security Analysis
+                                            </h6>
+                                            <div id="securityResults">
+                                                <p class="text-muted">Run a simulation to see results...</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Protocol Steps Tab -->
+                        <div class="tab-pane fade" id="protocol" role="tabpanel">
+                            <div id="protocolSteps">
+                                <p class="text-muted">Run a simulation to see protocol steps...</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Analysis Tab -->
+                        <div class="tab-pane fade" id="analysis" role="tabpanel">
+                            <div class="chart-container">
+                                <canvas id="analysisChart"></canvas>
+                            </div>
+                            <div id="analysisDetails">
+                                <p class="text-muted">Run analysis to see detailed charts...</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Scientific Verification Tab -->
+                        <div class="tab-pane fade" id="verification" role="tabpanel">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-3 text-muted">
+                                        <i class="fas fa-check-circle me-2"></i>Scientific Verification
+                                    </h6>
+                                    <div id="verificationContent" class="verification-content">
+                                        <p class="text-muted">Run a simulation to see theoretical predictions and accuracy verification.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Educational Content Tab -->
+                        <div class="tab-pane fade" id="education" role="tabpanel">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-3 text-muted">
+                                        <i class="fas fa-graduation-cap me-2"></i>Quantum Mechanics Explained
+                                    </h6>
+                                    <div id="educationContent" class="education-content">
+                                        <div class="d-flex justify-content-center">
+                                            <button class="btn btn-outline-primary" onclick="loadEducationalContent()">
+                                                Load Educational Content
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
